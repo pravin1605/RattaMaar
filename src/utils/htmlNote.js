@@ -36,6 +36,7 @@ export const READER_LAYOUTS = ["auto", "portrait", "landscape", "fit"];
 const RESPONSIVE_STYLE_ID = "notes-web-responsive";
 
 const BASE_CSS = `html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{min-height:0!important;height:auto!important}
 img,video{max-width:100%;height:auto}
 pre{max-width:100%;overflow-x:auto}
 body{overflow-wrap:break-word}
@@ -82,7 +83,7 @@ export function applyNoteLayoutCss(doc, layout) {
      instead, so no reflow rules are injected for it. */
   el.textContent =
     mode === "fit"
-      ? "img,video{max-width:100%;height:auto}"
+      ? "html,body{min-height:0!important;height:auto!important}img,video{max-width:100%;height:auto}"
       : BASE_CSS + LAYOUT_CSS[mode];
 }
 
@@ -147,6 +148,10 @@ export function measureNoteHeight(doc, win) {
   const de = doc.documentElement;
   const body = doc.body;
   if (!body) return 0;
+  /* The reader's own highlighter overlay must not count as note content. */
+  const overlay = doc.getElementById("nr-pen-overlay");
+  const overlayDisplay = overlay ? overlay.style.display : "";
+  if (overlay) overlay.style.display = "none";
   const cs = win.getComputedStyle(body);
   const bodyBottom =
     body.getBoundingClientRect().bottom +
@@ -161,6 +166,7 @@ export function measureNoteHeight(doc, win) {
   if (!Number.isFinite(height) || height <= 0) {
     height = body.scrollHeight;
   }
+  if (overlay) overlay.style.display = overlayDisplay;
   return Math.max(Math.ceil(height), 120);
 }
 

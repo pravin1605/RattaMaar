@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java - 22 Set Interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="jn">
+
+<!-- ===== PDF PAGES 1-5 : Set, HashSet ===== -->
+<section class="page">
+<h1>Java - 22 Set Interface</h1>
+<h2>Set Interface</h2>
+<ul>
+<li>It is an sub-interface of collection present in Java.util. package</li>
+<li>Like list interface there is no extra methods in set (After Java 20 version OF() included)</li>
+</ul>
+<h3>characteristics</h3>
+<p>&#9312; No indexing &nbsp; &#9313; unordered collection of elements &nbsp; &#9314; No Duplicates &nbsp; &#9315; only one null value &nbsp; &#9316; It can store both homogeneous and heterogeneous elements</p>
+<h3>When to use a set?</h3>
+<ul>
+<li>when you need unique elements</li>
+<li>when order does not matter (Hashset)</li>
+<li>when you need elements in insertion order (LinkedHashset)</li>
+<li>when you need sorted elements (treeset)</li>
+</ul>
+<h2 class="red">Hashset</h2>
+<p>All the characteristics of set will be applicable For Hashset</p>
+<h3>Internal Implementation</h3>
+<p><b>&#9733; HashMap</b></p>
+<ul>
+<li>Internally, HashMap consists of an array of Nodes (buckets)</li>
+<li>Each bucket stores entries (key-value pair) in the Form of Node</li>
+</ul>
+<h3>Node (Entry) structure</h3>
+<p>Each key-value pair in a HashMap is stored in an Entry (Node) object:</p>
+<ul>
+<li>hash &rarr; The computed hash code of the key</li>
+<li>key &rarr; The key object. [the data that we are storing]</li>
+<li>value &rarr; The value associated with the key</li>
+<li>next &rarr; pointer to the next node (used in chaining For collision resolution)</li>
+</ul>
+<h3>Key characteristics</h3>
+<ul>
+<li><b>No Duplicates</b> - only unique elements are stored</li>
+<li><b>unordered storage</b> - It does not maintain any order of element</li>
+<li><b>Allows null value</b> - But only one null value is permitted</li>
+<li><b>Fast performance</b> - add(), remove(), contain() and size() operate in O(1) avg time complexity</li>
+<li><b>Not thread safe</b> - IF used in multithreading it must be synchronized externally</li>
+</ul>
+<h3>Constructors of Hashset</h3>
+<p><b>Hashset()</b><br>&#8627; create an empty Hashset with default capacity (16) and load factor (0.75)</p>
+<p><b>Hashset(int initial capacity)</b><br>&#8627; creates a Hashset with a specified initial capacity</p>
+<p><b>Hashset(int initialCapacity, Float loadFactor)</b><br>&#8627; Define the initialcapacity and load Factor</p>
+<p><b>Hashset(collection &lt; ? extends E &gt; c)</b><br>&#8627; creates a Hashset from an existing collection</p>
+<h3>&#9733; What is Load Factor ?</h3>
+<ul>
+<li>The load Factor defines when the HashMap should increase its size.</li>
+<li>the default load factor is 0.75,</li>
+<li>meaning, IF 75% of the bucket [Node] array is Full the capacity is doubled</li>
+</ul>
+<h3>&#9733; What is Rehashing ?</h3>
+<ul>
+<li>When the size exceeds the load factor threshold, Java Doubles the bucket array size.</li>
+<li>Recomputes indexes For all elements</li>
+<li>Re-inserts elements into the new table based on [hashcode % new capacity]</li>
+</ul>
+<h3>&#9733; When Does Rehashing occur?</h3>
+<ul>
+<li>IF the capacity is 16 and the load factor is 0.75 rehashing happens after inserting 16 &times; 0.75 = 12 elements</li>
+<li>After rehashing the capacity doubles (i.e. 16 &rarr; 32 &rarr; 64)</li>
+</ul>
+<h3>&#9733; When to Use HashSet</h3>
+<ul><li>Duplicate elements should be prevented.</li><li>order of elements is not important</li><li>Frequent addition / removal of elements</li></ul>
+<h3>&#9733; Note</h3>
+<p>optimization : IF the number of elements in a single bucket exceeds 8, the linked list converts into a Red-Black tree For Faster lookup</p>
+<p>Why ?<br>To improve search time from O(n) &rarr; O(log n)</p>
+<p>How it works ?<br>IF bucket size &le; 8 &rarr; uses a singly linked list<br>IF bucket size &ge; 8 &rarr; converts to a Red-Black tree <span class="flag">verify: both &le; 8 and &ge; 8 are written</span></p>
+<div class="code">Public class Demo
+{
+    Public static void main(string[] args)
+    {
+        Hashset&lt;Integer&gt; hs = new Hashset&lt;Integer&gt;();
+        hs.add(30)
+        hs.add(22)
+        hs.add(26)
+        hs.add(18)
+        hs.add(32)
+        hs.add(16)
+        hs.add(46)
+        hs.add(22)
+        S.O.P.l(hs)
+    }
+}
+O/P
+//[32, 16, 18, 22, 26, 30, 46]</div>
+<p class="note">Diagram (16 buckets, index = key % 16): bucket 0 &rarr; node 0x5 (key 32) whose next = 0x6 (key 16) is a collision; bucket 2 &rarr; 0x4 (key 18); bucket 6 &rarr; 0x2 (key 22); bucket 10 &rarr; 0x3 (key 26); bucket 14 &rarr; 0x1 (key 30) whose next = 0x7 (key 46) is a collision. Each node has key, value and next.</p>
+<h3 class="r">What happens when collision occurs ?</h3>
+<ul>
+<li>when ever collision occurs, internally it compares the newly created object which you are trying to add into hashset with already existing object in the index where collision occured</li>
+<li>This comparision will be done by using equals() method<br>IF equals method return true, it means we are trying to add duplicate object</li>
+</ul>
+<p>so, when equals return true, the element will not even be added into hashset.</p>
+<p>step 1 &rarr; hashcode() &rarr; Finds bucket<br>step 2 &rarr; check duplicate inside bucket &rarr; equals()</p>
+</section>
+
+<!-- ===== PDF PAGES 6-8 : LinkedHashSet ===== -->
+<section class="page">
+<h2>LinkedHashSet</h2>
+<p>LinkedHashset is a subclass of Hashset, which maintain insertion order and all the remaining characteristics are same</p>
+<h3>Internal implementation</h3>
+<ul>
+<li>HashMap &rarr; stores elements based on hash codes (In the key elements are stored and In the value dummy object is stored (present))</li>
+<li>Doubly Linked List &rarr; Maintains the insertion order</li>
+</ul>
+<h3>Note</h3>
+<p>Performance (O(1) for add, remove, search)<br>In the Node there are Following properties, adjacent - handles the collision and stores the next bucket address previous and next pointers will maintain insertion order.</p>
+<h3>Constructor</h3>
+<p>&#9312; <b>LinkedHashset()</b> - creates an empty Linked Hashset with default capacity = 16 and load Factor = 0.75</p>
+<p>&#9313; <b>LinkedHashset(collection c)</b> - creates a linkedHashset containing elements of given collection</p>
+<p>&#9314; <b>LinkedHashset(int initialcapacity)</b> - creates a LinkedHashset with specified initial capacity</p>
+<p>&#9315; <b>LinkedHashset(int initialcapacity, float loadFactor)</b> - creates a linkedHashset with specified initial capacity and load Factor</p>
+<h3>Extra Methods</h3>
+<p>addFirst() &nbsp; addLast() &nbsp; getFirst() &nbsp; getLast() &nbsp; removeFirst() &nbsp; removeLast()</p>
+<h3>Note</h3>
+<p>We cannot sort the Hashset and LinkedHashset directly but by converting into List we can do that</p>
+<div class="code">Public class DemoLinked
+{
+    Public static void main(string[] args)
+    {
+        LinkedHashset&lt;Integer&gt; hs = new LinkedHashset&lt;Integer&gt;();
+        hs.add(30);
+        hs.add(22);
+        hs.add(26);
+        hs.add(18);
+        hs.add(32);
+        hs.add(16);
+        hs.add(46);
+        hs.add(22);
+        S.O.P.l(hs)
+    }
+}
+O/P
+[30, 22, 26, 18, 32, 16, 46]</div>
+<p class="note">Diagram: the bucket table holds 0x4 (bucket 0), 0x2 (bucket 6), 0x3 (bucket 10) and 0x1 (bucket 14). Each node has key, value, AdjNode, next and prev:</p>
+<div class="scroll"><table class="tbl">
+<tr><th>Node</th><th>key</th><th>AdjNode</th><th>next</th><th>prev</th></tr>
+<tr><td>0x1</td><td>30</td><td>Null</td><td>0x2</td><td>null</td></tr>
+<tr><td>0x2</td><td>22</td><td>Null</td><td>0x3</td><td>0x1</td></tr>
+<tr><td>0x3</td><td>26</td><td>Null</td><td>0x4</td><td>0x2</td></tr>
+<tr><td>0x4</td><td>32</td><td>0x5</td><td>null</td><td>0x3</td></tr>
+<tr><td>0x5</td><td>48 <span class="flag">verify</span></td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+</table></div>
+</section>
+
+<!-- ===== PDF PAGES 9-13 : TreeSet ===== -->
+<section class="page">
+<h2>TreeSet</h2>
+<ul><li>When ever we want arrange the elements in some sorting, order we can go with treeset</li></ul>
+<h3>Internal Implementation of treeset</h3>
+<p>Internally, treeSet is backed by a treeMap<br>Where keys are the elements of the set.<br>Values are dummy objects (PRESENT)</p>
+<h3>Constructors</h3>
+<p>&#9312; Treeset() &nbsp; &#9313; Treeset(collection) &nbsp; &#9314; Treeset(comparator)</p>
+<h3>characteristics</h3>
+<ul>
+<li>It stores elements in sorted order and uses a self-balancing Red-Black tree For internal implementation</li>
+<li>there is no initial capacity</li>
+<li>Elements are stored in ascending order</li>
+<li>treeset does not allow duplicate elements</li>
+<li>Implements sortedset &amp; Navigableset &#8627; provides additional methods For navigation</li>
+<li>Null values Not allowed in Java 7+ (throws Nullpointer<span class="flag">cut off</span></li>
+<li>Thread safety &rarr; Not synchronized() &#8627; use collections.synchronizedsortedset()</li>
+</ul>
+<h3>Note</h3>
+<ul>
+<li>Treeset internally uses compareTo() or compare() method to sort</li>
+<li>treeset is slower than Hashset (O(1) insert/search) but maintains sorting</li>
+</ul>
+<h3>Extra Navigational Methods <span class="note">(example set [10, 20, 30, 40])</span></h3>
+<div class="scroll"><table class="tbl">
+<tr><th>Method</th><th>Returns</th><th>Example</th></tr>
+<tr><td>&#9312; First()</td><td>Return the First element</td><td>10</td></tr>
+<tr><td>&#9313; last()</td><td>Return the last element</td><td>40</td></tr>
+<tr><td>&#9314; higher(x)</td><td>Return next higher element after x</td><td>higher(20) &rarr; 30</td></tr>
+<tr><td>&#9315; lower(x)</td><td>Return next lower element before x</td><td>lower(30) &rarr; 20</td></tr>
+</table></div>
+<h3>When to use treeset?</h3>
+<ul><li>you need sorted elements</li><li>you need Fast access to min/max elements</li></ul>
+<h3>conclusion</h3>
+<ul>
+<li>Treeset stores unique elements in sorted order. Internally, it uses a Red-Black tree (TreeMap) performance is O(log n) For insertion, deletion and search</li>
+<li>For Hashset and LinkedHashset we need to override hashcode() and equals() (Mandatory)</li>
+<li>But in Treeset duplicates are removed with the help of compareTo() or compare()</li>
+</ul>
+<h2 class="red">ADDING Custom Into TreeSet</h2>
+<div class="code">import java.util.objects;
+import java.util.set;
+Public class student implements comparable &lt;student&gt;
+{
+    int id;
+    string name;
+    int height;
+    Public student(int id, string name, int height)
+    {
+        this.id = id ;
+        this.name = name ;
+        this.height = height ;
+    }
+    Public string tostring()
+    {
+        return   <span class="flag">return value not written</span>
+    }
+    Public static void display(set &lt;student&gt; s)
+    {
+        For(student s1 : s)
+        {
+            S.O.P.l(s1);
+        }
+    }
+    Public int compareTo(object o)
+    {
+        if(this.height &gt; o.height)
+            return 1
+        if(this.height &lt; o.height)
+            return -1
+        return 0;
+    }
+}</div>
+<ul>
+<li>when we are adding custom object into treeset, since treeset stores the data in sorted order</li>
+<li>we need to make the custom object as comparable type and override compareTo() in order to sort the custom objects</li>
+</ul>
+<div class="code">Public class DemoCustomTree
+{
+    Public static void main(string[] args)
+    {
+        Treeset&lt;student&gt; ts = new Treeset&lt;student&gt;();
+        ts.add(new student(101, "mayu", 170));
+        ts.add(new student(103, "pravin", 160));
+        ts.add(new student(103, "pravin", 160));
+        ts.add(new student(104, "onkar", 175));
+    }
+}
+O/P
+student [id=103, name = pravin, height = 160]
+student [id=101, name = mayu, height = 170]
+student [id=104, name = onkar, height = 175]</div>
+<ul>
+<li>when we want to sort based on more than one attribute we can use comparator</li>
+<li>Create a new class make it comparator type and provide new sorting logic inside compare() method</li>
+<li>then we have an overloaded constructor inside treeset which will accept comparators</li>
+<li>we can use that constructor and pass the comparator type object</li>
+</ul>
+<div class="code">Public class SortBasedOnName implements comparator&lt;student&gt;
+{
+    Public int compare(student o1, student o2)
+    {
+        return o1.name.compareTo(o2.name);
+    }
+}
+Public static void main(string[] args)
+{
+    Treeset&lt;student&gt; ts = new Treeset&lt;student&gt;(new SortBasedOnName());</div>
+<div class="code">Public class DemoTree
+{
+    Public static void main(string[] args)
+    {
+        Treeset&lt;Integer&gt; hs = new Treeset&lt;Integer&gt;();
+        hs.add(30)
+        hs.add(22)   <span class="flag">second value is hard to read (22 or 28)</span>
+        hs.add(26)
+        hs.add(18)
+        hs.add(32)
+        hs.add(16)
+        hs.add(46)
+        hs.add(22)
+        S.O.P.l(hs)
+    }
+}
+O/P
+[16, 18, 22, 26, 30, 32, 46]</div>
+</section>
+
+<!-- ===== PDF PAGES 14-16 : Custom into HashSet and LinkedHashSet ===== -->
+<section class="page">
+<h2 class="red">ADDING Custom Into hashset</h2>
+<div class="code">Package
+import java.util.objects;
+import java.util.set;
+Public class student
+{
+    int id;
+    string name;
+    int height;
+    Public student(int id, string name, int height)
+    {
+        this.id = id
+        this.name = name
+        this.height = height
+    }
+    Public string tostring()
+    {
+        return " student [id =" +id+ ", name =" +name+ ", height =" +height+ "]";
+    }
+    // overriding equals to avoid duplicates
+    Public boolean equals(object o)
+    {
+        return this.hashcode() == o.hashCode();
+    }
+    // overriding hash code to generate unique integer based on the data
+    Public int hashcode()
+    {
+        return objects.hash(id, name, height);
+    }
+    Public static void display(set &lt;student&gt; s)
+    {
+        For(student s1 : s)
+        {
+            S.O.P.l(s1)
+        }
+    }
+}</div>
+<div class="code">import java.util.Hashset
+import java.util.linkedHashset
+Public class DemoCustom
+{
+    Public static void main(string[] args)
+    {
+        Hashset&lt;student&gt; hs = new Hashset&lt;student&gt;();
+        hs.add(new student(105, "Mayuresh", 165));
+        hs.add(new student(104, "onkar", 170));
+        hs.add(new student(101, "ketan", 167));
+        hs.add(new student(106, "pravin", 171));
+        hs.add(new student(106, "pravin", 171));
+    }
+}
+O/P
+student [id=101, name = ketan, height = 167]
+student [id=104, name = onkar, height = 170]
+student [id=105, name = Mayuresh, height = 165]
+student [id=106, name = pravin, height = 171]</div>
+<h2 class="red">ADDING Custom Into LinkedHashSet</h2>
+<div class="code">Public class DemoLinkedCustom
+{
+    Public static void main(string[] args)
+    {
+        LinkedHashset&lt;student&gt; hs = new LinkedHashset &lt;&gt;();
+        hs.add(new student(1234, "sahil", 170));
+        hs.add(new student(133, "sujan", 166));
+        hs.add(new student(112, "eknath", 172));
+        hs.add(new student(111, "pravin", 171));
+        hs.add(new student(111, "pravin", 171))
+        hs.add(new student(101, "sahil", 170));
+    }
+}
+O/P
+student [id=1234, name = sahil, height = 170]
+student [id=133, name = sujan, height = 166]
+student [id=112, name = eknath, height = 172]
+student [id=111, name = shubam, height = 171]   <span class="flag">verify: code says pravin</span>
+student [id=101, name = sahil, height = 170]</div>
+</section>
+
+</main>
+</body>
+</html>

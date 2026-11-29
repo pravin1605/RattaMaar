@@ -109,6 +109,16 @@ const subjects = [
         id: "java-20",
         title:"Vector Class",
         file:"/java/java_20_vector.html",
+      },
+      {
+        id: "java-21",
+        title:"Linnked List",
+        file:"/java/java_21_linkedlist.html",
+      },
+      {
+        id: "java-22",
+        title:"Set Interface",
+        file:"/java/java_22_set_interface.html",
       }
       
        

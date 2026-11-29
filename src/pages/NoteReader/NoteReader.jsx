@@ -199,13 +199,17 @@ function attachHighlighter(doc, win) {
     timers.add(id);
   };
 
+  /* Size the overlay from the note's real content only. It must never be
+     taller than the content: an overlay that is sized from scrollHeight (or
+     the iframe height) stretches the document itself, the reader then
+     measures that stretch as "content", grows the iframe, and the overlay
+     grows again - a loop that made the whole note flicker. */
   const refreshHeight = () => {
-    overlay.style.height = `${Math.max(
-      doc.documentElement.scrollHeight,
-      body.scrollHeight,
-      win.innerHeight || 0,
-      600
-    )}px`;
+    /* Zero height on purpose: highlight boxes are absolutely positioned
+       children (they still show), but the overlay itself must never add
+       scrollable height to the note, otherwise the note frame becomes a
+       scroll box of its own and traps the reader's scrolling. */
+    overlay.style.height = "0px";
   };
   refreshHeight();
 
@@ -982,11 +986,12 @@ function NoteReader() {
       setIframeHeight((current) => {
         if (Math.abs(current - next) <= 2) return current;
         /* Loop guard: if the height keeps changing many times a
-           second, stop for a moment and take one trailing measurement. */
+           second, only allow the frame to grow (never leave the end of
+           the note cut off) and take one trailing measurement. */
         if (changeLog.length >= 15) {
           clearTimeout(trailingTimer);
           trailingTimer = win.setTimeout(request, 1000);
-          return current;
+          return Math.max(current, next);
         }
         changeLog.push(now);
         return next;

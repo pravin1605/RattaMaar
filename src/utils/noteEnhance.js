@@ -14,6 +14,7 @@ const LONG_CODE_LINES = 24;
 const ENHANCE_CSS = `
 .nw-code-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;max-width:100%;margin:14px 0 0;padding:6px 10px;background:#1e1b2e;color:#e9e7f5;border-radius:10px 10px 0 0;font:700 11px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:normal}
 .nw-code-bar+*{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
+.nw-code-bar+*::before{content:none!important;display:none!important}
 .nw-code-lang{display:inline-flex;align-items:center;gap:6px}
 .nw-code-lang:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--nw-lang,#a78bfa);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .nw-code-actions{display:inline-flex;gap:6px}
@@ -170,10 +171,20 @@ function decorateCode(doc, win, cleanups) {
   blocks.forEach((block) => {
     if (block.dataset.nwCode) return;
     block.dataset.nwCode = "1";
-    const text = block.textContent || "";
+    let text = block.textContent || "";
     if (!text.trim() || text.length > 40000) return;
 
     const lang = detectLanguage(block, text);
+
+    /* Plain-text <div> code blocks keep the blank line after the opening tag;
+       drop leading/trailing blank lines so there is no empty gap in the box. */
+    if (block.tagName !== "PRE" && block.children.length === 0) {
+      const trimmed = text.replace(/^\s*\n/, "").replace(/\s+$/, "");
+      if (trimmed !== text) {
+        block.textContent = trimmed;
+        text = trimmed;
+      }
+    }
 
     /* Colour only blocks that are still plain text. */
     if (block.children.length === 0 && (lang === "java" || lang === "js" || lang === "sql")) {

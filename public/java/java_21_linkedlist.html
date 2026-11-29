@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java - 21 LinkedList</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="jn">
+
+<!-- ===== PDF PAGES 1-3 : LinkedList ===== -->
+<section class="page">
+<h1>Java - 21 LinkedList</h1>
+<h2>LinkedList</h2>
+<ul>
+<li>It is an implementation class for list and Queue</li>
+<li>present in Java.util</li>
+<li>LinkedList object internally use Nodes to store the data</li>
+</ul>
+<h3>Node</h3>
+<p>It is block of memory where in three things will be there</p>
+<p>&#9312; Data (the value stored in the node)<br>&#9313; A reference to the previous node<br>&#9314; A reference to the next node</p>
+<h3>Methods</h3>
+<p>&#9312; addFirst() &nbsp; &#9313; addLast() &nbsp; &#9314; getFirst() &nbsp; &#9315; getLast() &nbsp; &#9316; removeFirst() &nbsp; &#9317; removeLast()</p>
+<h3>characteristics</h3>
+<p>&#9312; The internal implementation of linkedlist is Doubly LinkedList (uses Nodes)<br>&nbsp;&nbsp;Here two pointers [First, last] will be there in the linkedlist object to point First element and the last element</p>
+<p>&#9313; Initial capacity is zero</p>
+<p>&#9314; Insertion order is maintained</p>
+<p>&#9315; zero based indexing</p>
+<p>&#9316; It will accept duplicates</p>
+<p>&#9317; It will accept multiple null values</p>
+<p>&#9318; It can store both homogeneous and heterogeneous</p>
+<p>&#9319; LinkedList objects are not thread safe.</p>
+<h3>Constructors</h3>
+<p>&#9312; LinkedList() &nbsp; &#9313; LinkedList(collection)</p>
+<h3 class="r">Note</h3>
+<ul><li>In linkedlist random access will take N iteration [O(n)], so it is slower For random access</li></ul>
+<h3>How LinkedList.get(index) works internally;</h3>
+<ul>
+<li>IF the index is in the First half, (index &lt; size/2) it starts From the head and moves Forward. IF the index is in the second half (index &gt;= size/2) it starts From the tail and moves backward</li>
+</ul>
+<div class="code">Public class Demo
+{
+    Public static void main(string[] args)
+    {
+        LinkedList &lt;Integer&gt; li = new linkedList &lt;&gt;();
+        li.add(10)
+        li.add(20)
+        li.add(30)
+        li.add(40)
+        li.add(50)
+
+        li.addFirst(5)
+        li.addLast(60)
+        S.O.P.l(li.getFirst());
+        S.O.P.l(li.getLast());
+
+        S.O.P.l(li.removeFirst());
+        S.O.P.l(li.removeLast());
+
+        S.O.P.l(li)
+    }
+}
+O/P  5, 60, 5, 60  [10, 20, 30, 40, 50]</div>
+<h3>Internal structure after adding 10 to 50</h3>
+<p class="note">li &rarr; LinkedList object 0x0 with First = 0x1 and Last = 0x5. Each Node holds item, next and prev:</p>
+<div class="scroll"><table class="tbl">
+<tr><th>Node</th><th>item</th><th>next</th><th>prev</th></tr>
+<tr><td>0x1</td><td>10</td><td>0x2</td><td>Null</td></tr>
+<tr><td>0x2</td><td>20</td><td>0x3</td><td>0x1</td></tr>
+<tr><td>0x3</td><td>30</td><td>0x4</td><td>0x2</td></tr>
+<tr><td>0x4</td><td>40</td><td>0x5</td><td>0x3</td></tr>
+<tr><td>0x5</td><td>50</td><td>null</td><td>0x4</td></tr>
+</table></div>
+</section>
+
+<!-- ===== PDF PAGES 4-8 : Custom sorting ===== -->
+<section class="page">
+<h2 class="red">Custom Sorting</h2>
+<ul>
+<li>When we want to sort custom objects First we need to think based what it should be sorted ?</li>
+<li>custom objects can be sorted based on the properties of the object</li>
+<li>so when we want to sort custom objects either we have to use comparable interface or comparator interface just like how we have done in arrays</li>
+</ul>
+<div class="code">Public class student implements comparable &lt;student&gt;
+{
+    int id
+    string name
+    int height
+    Public student(int id, string name, int height)
+    {
+        this.id = id
+        this.name = name
+        this.height = height
+    }
+    @override
+    Public string tostring()
+    {
+        return " student [id = " +id+ ", name =" +name+ ", height =" +height+ " ]";
+    }
+    @override
+    Public int compareTo(student s1)
+    {
+        // IF (this.height &gt; s1.height)
+        //     return 1
+        // IF( this.height &lt; s1.height)
+        //     return -1
+        // return 0;
+        return this.height - s1.height;
+    }
+    // Display method which accepts array of Formal argument and display all the array element
+    Public static void display(ArrayList &lt;student&gt; al)
+    {
+        For(student s : al)
+        {
+            S.O.P.l(s)
+        }
+    }
+}
+
+Public class Driver
+{
+    Public static void main(string[] args)
+    {
+        Arraylist &lt;student&gt; al = new Arraylist &lt;student&gt;();
+        al.add(new student(111, "pravin", 190));
+        al.add(new student(123, "ketan", 170));
+        al.add(new student(105, "onkar", 180));
+        al.add(new student(135, "Pradnay", 165));
+        al.add(new student(136, "sakshi", 109));
+
+        S.O.P.l("=== Before ===");
+        student.display(al);
+        Collections.sort(al);
+        S.O.P.l("=== After ===");
+        student.display(al);
+    }
+}
+before
+student [id=111, name=pravin, height=190]
+student [id=123, name=ketan, height=170]
+student [id=105, name=onkar, height=180]
+student [id=135, name=Pradnay, height=165]
+student [id=136, name=sakshi, height=109]
+=== After ===
+student [id=136 ...
+student [id=135 ...
+student [id=123 ...
+student [id=105 ...
+student [id=111 ...</div>
+<span class="flag">names differ slightly between the code and output lines; the "After" lines are written only as ids</span>
+<h3 class="r">&#9733; When we want to sort based on more than one attribute we can use comparator interface</h3>
+<div class="code">Public class sortBasedonId implements comparator&lt;student&gt;
+{
+    @override
+    Public int compare(student o1, student o2)
+    {
+        return o1.id - o2.id;
+    }
+}
+Public class sortBasedonName implements comparator&lt;student&gt;
+{
+    @override
+    Public int compare(student o1, student o2)
+    {
+        return o1.name.compareTo(o2.name);
+    }
+}</div>
+<div class="code">import java.util.Arraylist;
+import java.util.collections;
+import java.util.scanner;
+
+Public class DriverCase
+{
+    Public static void main(string[] args)
+    {
+        Scanner sc = new scanner(system.in)
+        Arraylist &lt;student&gt; al = new Arraylist &lt;student&gt;();
+        al.add(new student(111, "pravin", 190));
+        al.add(new student(123, "onkar", 170));
+        al.add(new student(105, "ketan", 180));
+        al.add(new student(135, "Pradnay", 165));
+        al.add(new student(136, "Ani", 109));
+        S.O.P.l("=== Before ===");
+        student.display(al)
+        S.O.P.l("Enter 1 for sorting based on id");
+        S.O.P.l("Enter 2   name");
+        S.O.P.l("Enter 3   height");
+        int ch = sc.nextInt();
+        switch(ch)
+        {
+            case 1: Collections.sort(al, new sortBasedonId());
+                    break;
+            case 2: Collections.sort(al, new sortBasedonName());
+                    break;
+            case 3: Collections.sort(al)
+                    break;
+            default: S.O.P.l("Invalid choice");
+        }
+        student.display(al)
+    }
+}
+O/P
+=== before ===
+student [id=111, name=pravin, height=190]
+student [id=123, name=onkar, height=170]
+student [id=105, name=ketan, height=180]
+student [id=135, name=Pradnay, height=165]
+student [id=136, name=Ani, height=109]
+Enter 1 for sorting based on id
+Enter 2   name
+Enter 3   height
+2   (user choice)
+student [id=136, name=Ani, height=109]
+student [id=105, name=Ketan, height=180]
+student [id=111, name=Pravin, height=190]
+student [id=132, name=Pradnay, height=165]
+student [id=123, name=onkar, height=170]</div>
+<span class="flag">verify: the names on pages 5 to 8 are hard to read, and this name-sorted output is not in alphabetical order as written</span>
+</section>
+
+</main>
+</body>
+</html>
