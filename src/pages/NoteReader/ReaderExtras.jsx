@@ -128,6 +128,9 @@ export function FloatingToolbar({
   onSettings,
   onTop,
   progress,
+  visible = true,
+  onHide,
+  onShow,
 }) {
   const buttons = [
     { id: "toc", icon: "☰", label: "Contents", active: panel === "toc", onClick: onToc },
@@ -136,26 +139,67 @@ export function FloatingToolbar({
     { id: "settings", icon: "Aa", label: "Settings", active: panel === "settings", onClick: onSettings },
   ];
   return (
-    <div className="float-toolbar" role="toolbar" aria-label="Reader tools">
-      {buttons.map((b) => (
+    <>
+      <div
+        className={`float-toolbar ${visible ? "" : "is-hidden"}`}
+        role="toolbar"
+        aria-label="Reader tools"
+        aria-hidden={!visible}
+      >
         <button
-          key={b.id}
           type="button"
-          className={`float-tool ${b.active ? "is-active" : ""}`}
-          onClick={b.onClick}
-          aria-label={b.label}
-          aria-pressed={b.active}
+          className="float-hide"
+          onClick={onHide}
+          aria-label="Hide toolbar"
+          title="Hide toolbar"
+          tabIndex={visible ? 0 : -1}
         >
-          <span aria-hidden="true">{b.icon}</span>
-          <small>{b.label}</small>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
-      ))}
-      <button type="button" className="float-tool float-top" onClick={onTop} aria-label="Back to top">
-        <ProgressRing value={progress} size={36} stroke={3}>
-          <span aria-hidden="true">↑</span>
+        <span className="float-divider" aria-hidden="true" />
+        {buttons.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            className={`float-tool ${b.active ? "is-active" : ""}`}
+            onClick={b.onClick}
+            aria-label={b.label}
+            aria-pressed={b.active}
+            tabIndex={visible ? 0 : -1}
+          >
+            <span aria-hidden="true">{b.icon}</span>
+            <small>{b.label}</small>
+          </button>
+        ))}
+        <button
+          type="button"
+          className="float-tool float-top"
+          onClick={onTop}
+          aria-label="Back to top"
+          tabIndex={visible ? 0 : -1}
+        >
+          <ProgressRing value={progress} size={36} stroke={3}>
+            <span aria-hidden="true">↑</span>
+          </ProgressRing>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        className={`float-fab ${visible ? "" : "is-shown"}`}
+        onClick={onShow}
+        aria-label="Show reader tools"
+        title="Show reader tools"
+        aria-hidden={visible}
+        tabIndex={visible ? -1 : 0}
+      >
+        <ProgressRing value={progress} size={46} stroke={3.5}>
+          <span aria-hidden="true">☰</span>
         </ProgressRing>
       </button>
-    </div>
+    </>
   );
 }
 

@@ -14,6 +14,10 @@ import {
 
 import "./NoteReader.css";
 import "./ReaderExtras.css";
+import "./ReaderTools.css";
+import "./ReaderGuard.css";
+import { FindBar, ListenBar, copyAllCode, copyNoteText, useWakeLock } from "./ReaderTools";
+import { ShieldCover, Watermark, useWindowGuard } from "./ReaderGuard";
 import {
   BookmarkRail,
   Celebration,
@@ -47,6 +51,10 @@ const DEFAULT_SETTINGS = {
   font: "note",
   penColor: "orange",
   swipe: true,
+  keepAwake: false,
+  shield: true,
+  watermark: true,
+  autoHideBar: true,
 };
 const THEME_OPTIONS = ["app", "sepia", "amoled", "midnight"];
 const FONT_OPTIONS = ["note", "inter", "merriweather", "lora", "dyslexic"];
@@ -63,6 +71,8 @@ const FONT_ZOOM = { small: 0.92, medium: 1, large: 1.15 };
 const LINE_HEIGHT = { compact: 1.4, comfortable: null, relaxed: 1.9 };
 const WORDS_PER_MINUTE = 200;
 const HIGHLIGHT_SECONDS = 5;
+const TOOLBAR_KEY = "notes-web-toolbar-open";
+const WATERMARK_TEXT = "Pravin Nitin Rokade";
 
 const clamp = (n, min = 0, max = 100) => Math.min(max, Math.max(min, n));
 
@@ -103,6 +113,10 @@ function readSettings() {
     if (!FONT_OPTIONS.includes(merged.font)) merged.font = "note";
     if (!PEN_IDS.includes(merged.penColor)) merged.penColor = "orange";
     merged.swipe = merged.swipe !== false;
+    merged.keepAwake = merged.keepAwake === true;
+    merged.shield = merged.shield !== false;
+    merged.watermark = merged.watermark !== false;
+    merged.autoHideBar = merged.autoHideBar !== false;
     return merged;
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -489,6 +503,17 @@ function NoteReader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [panel, setPanel] = useState(null); // "settings" | "toc" | "shortcuts"
   const [settings, setSettings] = useState(readSettings);
+  const [findOpen, setFindOpen] = useState(false);
+  const [listenOpen, setListenOpen] = useState(false);
+  useWakeLock(settings.keepAwake);
+  const [shielded, setShielded] = useState(false);
+  const [toolbarOpen, setToolbarOpen] = useState(() => store.get(TOOLBAR_KEY) !== "0");
+  const [scrolledDown, setScrolledDown] = useState(false);
+  useEffect(() => {
+    /* Tools belong to one note: close them when the note changes. */
+    setFindOpen(false);
+    setListenOpen(false);
+  }, [noteId]);
   const [toc, setToc] = useState([]);
   const [readMinutes, setReadMinutes] = useState(null);
   const [storageOk, setStorageOk] = useState(true);
@@ -583,6 +608,56 @@ function NoteReader() {
     clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToast(""), ms);
   }, []);
+
+  /* Content protection: no print/PDF, shield on focus loss, key blocking. */
+  const guard = useWindowGuard({
+    shieldEnabled: settings.shield,
+    onShield: setShielded,
+    onBlocked: showToast,
+  });
+
+  /* Bottom toolbar: hides while scrolling down, returns on scroll up. */
+  useEffect(() => {
+    if (!settings.autoHideBar) {
+      setScrolledDown(false);
+      return undefined;
+    }
+    let lastY = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        const delta = y - lastY;
+        if (delta > 14 && y > 160) {
+          setScrolledDown(true);
+          lastY = y;
+        } else if (delta < -10 || y < 120) {
+          setScrolledDown(false);
+          lastY = y;
+        } else if (Math.abs(delta) > 60) {
+          lastY = y;
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [settings.autoHideBar]);
+
+  function hideToolbar() {
+    setToolbarOpen(false);
+    store.set(TOOLBAR_KEY, "0");
+  }
+
+  function showToolbar() {
+    setToolbarOpen(true);
+    setScrolledDown(false);
+    store.set(TOOLBAR_KEY, "1");
+  }
 
   /* ---------- storage availability ---------- */
 
@@ -922,6 +997,7 @@ function NoteReader() {
 
     /* Highlighter overlay + listeners. */
     cleanups.push(attachHighlighter(doc, win));
+    cleanups.push(guard.attach(doc));
     win.__notesPenActive = false;
 
     /* Keyboard shortcuts also work while the note has focus. */
@@ -1184,33 +1260,6 @@ function NoteReader() {
     }
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast("Link copied");
-    } catch {
-      showToast("Copy this page's URL from the address bar");
-    }
-  }
-
-  async function shareNote() {
-    if (!note) return;
-    try {
-      if (typeof navigator.share === "function") {
-        await navigator.share({
-          title: getNoteIframeTitle(note.title),
-          text: `Read ${note.title} on Notes Web`,
-          url: window.location.href,
-        });
-        return;
-      }
-      await copyLink();
-    } catch (error) {
-      if (error?.name === "AbortError") return; /* user cancelled */
-      showToast("Couldn't share this note");
-    }
-  }
-
   function resetProgress() {
     /* Resets THIS note only: its saved position/progress and its
        explicit completion mark (otherwise the reader would still say
@@ -1256,8 +1305,37 @@ function NoteReader() {
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 
-  function togglePanel(name) {
+  function openFind() {
     setMenuOpen(false);
+    setPanel(null);
+    setListenOpen(false);
+    setFindOpen(true);
+  }
+
+  function startListen() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      showToast("Read aloud isn't supported in this browser");
+      return;
+    }
+    setMenuOpen(false);
+    setPanel(null);
+    setFindOpen(false);
+    setListenOpen(true);
+  }
+
+  async function copyCode() {
+    setMenuOpen(false);
+    const total = await copyAllCode(getIframeDocument());
+    showToast(total ? `Copied ${total} code block${total > 1 ? "s" : ""}` : "No code to copy in this note");
+  }
+
+  async function copyText() {
+    setMenuOpen(false);
+    const total = await copyNoteText(getIframeDocument());
+    showToast(total ? "Note text copied" : "Couldn't copy the note text");
+  }
+
+  function togglePanel(name) {    setMenuOpen(false);
     setPanel((current) => (current === name ? null : name));
   }
 
@@ -1341,6 +1419,10 @@ function NoteReader() {
         if (panel || menuOpen) {
           setPanel(null);
           setMenuOpen(false);
+        } else if (findOpen) {
+          setFindOpen(false);
+        } else if (listenOpen) {
+          setListenOpen(false);
         } else if (isHighlighterActive) {
           setIsHighlighterActive(false);
         }
@@ -1365,6 +1447,14 @@ function NoteReader() {
         break;
       case "?":
         togglePanel("shortcuts");
+        break;
+      case "/":
+        e.preventDefault();
+        openFind();
+        break;
+      case "r":
+        if (listenOpen) setListenOpen(false);
+        else startListen();
         break;
       default:
     }
@@ -1500,10 +1590,16 @@ function NoteReader() {
   const reachedEnd = readingProgress >= 98;
 
   const menuItems = [
-    { label: "Copy note link", icon: "⧉", onSelect: copyLink },
-    { label: "Share", icon: "↗", onSelect: shareNote, compactOnly: true },
     { label: "Contents", icon: "☰", onSelect: () => togglePanel("toc"), compactOnly: true },
     { label: "My highlights & notes", icon: "🔖", onSelect: () => togglePanel("notes") },
+    { label: "Find in note", icon: "🔍", onSelect: openFind },
+    {
+      label: listenOpen ? "Stop read aloud" : "Read aloud",
+      icon: "🔊",
+      onSelect: listenOpen ? () => { setListenOpen(false); setMenuOpen(false); } : startListen,
+    },
+    { label: "Copy all code", icon: "⧉", onSelect: copyCode },
+    { label: "Copy note text", icon: "📋", onSelect: copyText },
     { label: "Reading settings", icon: "Aa", onSelect: () => togglePanel("settings") },
     { heading: "Reading layout" },
     ...LAYOUT_OPTIONS.filter((option) => option.value !== "auto").map((option) => ({
@@ -1629,13 +1725,14 @@ function NoteReader() {
 
           <button
             type="button"
-            className="reader-icon-button share-button"
-            onClick={shareNote}
-            aria-label="Share note"
-            title="Share"
+            className="reader-icon-button find-button"
+            onClick={openFind}
+            aria-label="Find in note"
+            title="Find in note ( / )"
           >
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">🔍</span>
           </button>
+
 
           <ReaderMenu
             open={menuOpen}
@@ -1652,6 +1749,25 @@ function NoteReader() {
           <span aria-hidden="true">✓</span>
           {toast}
         </div>
+      )}
+
+      {/* FIND IN NOTE / READ ALOUD */}
+      {findOpen && (
+        <FindBar
+          key={`find-${noteId}`}
+          getDoc={getIframeDocument}
+          getFrame={() => frameRef.current}
+          onClose={() => setFindOpen(false)}
+        />
+      )}
+      {listenOpen && (
+        <ListenBar
+          key={`listen-${noteId}`}
+          getDoc={getIframeDocument}
+          getFrame={() => frameRef.current}
+          showToast={showToast}
+          onClose={() => setListenOpen(false)}
+        />
       )}
 
       {/* HIGHLIGHTER NOTICE */}
@@ -1742,6 +1858,46 @@ function NoteReader() {
               { value: "off", label: "Off" },
             ]}
           />
+
+          <Segmented
+            label="Keep screen on"
+            value={settings.keepAwake ? "on" : "off"}
+            onChange={(v) => updateSetting("keepAwake", v === "on")}
+            options={[
+              { value: "on", label: "On" },
+              { value: "off", label: "Off" },
+            ]}
+          />
+
+          <Segmented
+            label="Auto-hide toolbar"
+            value={settings.autoHideBar ? "on" : "off"}
+            onChange={(v) => updateSetting("autoHideBar", v === "on")}
+            options={[
+              { value: "on", label: "On" },
+              { value: "off", label: "Off" },
+            ]}
+          />
+
+          <Segmented
+            label="Privacy shield"
+            value={settings.shield ? "on" : "off"}
+            onChange={(v) => updateSetting("shield", v === "on")}
+            options={[
+              { value: "on", label: "On" },
+              { value: "off", label: "Off" },
+            ]}
+          />
+
+          <Segmented
+            label="Watermark"
+            value={settings.watermark ? "on" : "off"}
+            onChange={(v) => updateSetting("watermark", v === "on")}
+            options={[
+              { value: "on", label: "On" },
+              { value: "off", label: "Off" },
+            ]}
+          />
           <p className="panel-note">
             The app's light or dark mode is set in Settings. Reading themes
             recolor this reader and the note itself; fonts need an internet
@@ -1799,6 +1955,8 @@ function NoteReader() {
               ["H", "Highlighter on / off"],
               ["F", "Favorite"],
               ["T", "Contents"],
+              ["/", "Find in note"],
+              ["R", "Read aloud"],
               ["S", "Reading settings"],
               ["?", "This list"],
               ["Esc", "Close panel or turn off highlighter"],
@@ -2040,7 +2198,13 @@ function NoteReader() {
         onNotes={() => togglePanel("notes")}
         onSettings={() => togglePanel("settings")}
         onTop={scrollToTop}
+        visible={toolbarOpen && !scrolledDown}
+        onHide={hideToolbar}
+        onShow={showToolbar}
       />
+
+      <Watermark show={settings.watermark} text={WATERMARK_TEXT} />
+      <ShieldCover show={shielded} />
 
       <ImageLightbox image={zoomImage} onClose={() => setZoomImage(null)} />
       <Celebration show={celebrate} onDone={() => setCelebrate(false)} />

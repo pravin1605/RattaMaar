@@ -1,0 +1,117 @@
+/* Find-in-note and Read-aloud bars */
+
+.rt-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  margin: 0 auto;
+  max-width: 480px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #111);
+  border: 1px solid var(--border-color, #e5e7eb);
+  box-shadow: 0 10px 30px var(--shadow-color, rgba(0, 0, 0, 0.18));
+}
+
+.rt-find {
+  top: calc(env(safe-area-inset-top, 0px) + 74px);
+}
+
+/* Sits just above the reader's floating toolbar (58px tall, 14px from the bottom). */
+.rt-listen {
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 70px);
+}
+
+.rt-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-secondary, #f5f6fa);
+  color: inherit;
+  outline: none;
+}
+
+.rt-input:focus {
+  border-color: var(--reader-purple, #7c3aed);
+}
+
+.rt-status {
+  flex: 0 0 auto;
+  min-width: 56px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #6b7280);
+  white-space: nowrap;
+}
+
+.rt-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  background: var(--bg-secondary, #f5f6fa);
+  color: inherit;
+  cursor: pointer;
+}
+
+.rt-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.rt-btn:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.rt-play {
+  width: 46px;
+  background: var(--reader-purple, #7c3aed);
+  border-color: var(--reader-purple, #7c3aed);
+  color: #fff;
+}
+
+.rt-close {
+  color: var(--text-muted, #6b7280);
+}
+
+.rt-select {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 6px;
+  font-size: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-secondary, #f5f6fa);
+  color: inherit;
+}
+
+.rt-listen .rt-status {
+  flex: 1 1 auto;
+}
+
+/* Header search button: phones use the ⋮ menu instead. */
+@media (max-width: 640px) {
+  .find-button {
+    display: none;
+  }
+}
+
+@media print {
+  .rt-bar {
+    display: none;
+  }
+}

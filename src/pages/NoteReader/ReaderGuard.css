@@ -1,0 +1,63 @@
+/* Content protection: blank print, shield cover, watermark */
+
+/* Printing / "Save as PDF" from the reader gives an empty page. */
+@media print {
+  html.rg-secure,
+  html.rg-secure body {
+    display: none !important;
+  }
+}
+
+.rg-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-primary, #111);
+  background: color-mix(in srgb, var(--bg-primary, #fff) 88%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(0.6);
+  backdrop-filter: blur(28px) saturate(0.6);
+  animation: rgShieldIn 0.12s ease both;
+}
+
+.rg-shield strong {
+  font-size: 18px;
+}
+
+.rg-shield span:last-child {
+  font-size: 13px;
+  color: var(--text-muted, #6b7280);
+}
+
+.rg-shield-icon {
+  font-size: 34px;
+}
+
+@keyframes rgShieldIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Faint tiled text over the content. The colour follows the theme
+   (mask + currentColor), so it stays subtle in light and dark mode. */
+.rg-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 1400; /* above the note, below toolbar, bars and panels */
+  pointer-events: none;
+  background-color: var(--text-primary, #111);
+  opacity: 0.075;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 260px 190px;
+  mask-size: 260px 190px;
+}
